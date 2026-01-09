@@ -1,0 +1,206 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "OpenAPI definition",
+    "version": "v0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8082",
+      "description": "Generated server url"
+    }
+  ],
+  "paths": {
+    "/api/v1/conversion/start": {
+      "post": {
+        "tags": [
+          "conversion-controller"
+        ],
+        "operationId": "startConversion",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/conversion/jobs/{jobId}/status": {
+      "get": {
+        "tags": [
+          "conversion-controller"
+        ],
+        "operationId": "getJobStatus",
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/conversion/health": {
+      "get": {
+        "tags": [
+          "conversion-controller"
+        ],
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ConversionRequest": {
+        "type": "object",
+        "properties": {
+          "mediaFileId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "s3InputKey": {
+            "type": "string"
+          },
+          "outputFormats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "webhookUrl": {
+            "type": "string"
+          },
+          "generateThumbnails": {
+            "type": "boolean"
+          },
+          "thumbnailCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "generateTimeline": {
+            "type": "boolean"
+          },
+          "timelineInterval": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ConversionResponse": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string"
+          },
+          "mediaFileId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "PROCESSING",
+              "COMPLETED",
+              "FAILED",
+              "CANCELLED"
+            ]
+          },
+          "progress": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "progressMessage": {
+            "type": "string"
+          },
+          "dashManifestUrl": {
+            "type": "string"
+          },
+          "thumbnailUrl": {
+            "type": "string"
+          },
+          "timelineThumbnails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "videoDuration": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "videoWidth": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "videoHeight": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "videoBitrate": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "videoFps": {
+            "type": "number",
+            "format": "double"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "errorMessage": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

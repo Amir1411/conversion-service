@@ -1,0 +1,120 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'org.openapi.generator' version '7.0.1'
+    id 'io.spring.dependency-management' version '1.1.4'
+}
+
+group = 'com.example.conversion'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    sourceCompatibility = '17'
+    // withSourcesJar()
+    withJavadocJar()
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencyManagement {
+    imports {
+        mavenBom 'org.springframework.boot:spring-boot-dependencies:3.2.0'
+    }
+}
+
+def generatedSourcesDir = "$buildDir/generated/openapi"
+
+// OpenAPI client generation configuration (using manual spec)
+openApiGenerate {
+    generatorName = "java"
+    inputSpec = "$rootDir/client/api-docs/swagger.json"
+    outputDir = generatedSourcesDir
+    modelPackage = 'com.example.conversion.client.model'
+    apiPackage = 'com.example.conversion.client.api'
+    library = 'native'
+    skipValidateSpec = true  // This is important!
+    configOptions = [
+            useSpringBoot3: "true",
+            dateLibrary: "java8",
+            useJakartaEe: "true",
+            openApiNullable: "false"  // This prevents the JsonNullable error
+    ]
+}
+
+// Configure source sets to include generated code
+sourceSets {
+    main {
+        java {
+            srcDir "$generatedSourcesDir/src/main/java"
+        }
+    }
+}
+
+// Ensure compilation depends on code generation
+compileJava.dependsOn tasks.openApiGenerate
+
+// Make sure the API docs are generated before trying to use them
+tasks.openApiGenerate.dependsOn ':generateOpenApiDocs'
+
+dependencies {
+    // Spring Boot and Web dependencies
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // Jackson for JSON processing
+    implementation 'com.fasterxml.jackson.core:jackson-core'
+    implementation 'com.fasterxml.jackson.core:jackson-annotations'
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
+    
+    // JsonNullable support for OpenAPI Generator
+    implementation 'org.openapitools:jackson-databind-nullable:0.2.6'
+
+    // OpenAPI annotations
+    implementation 'io.swagger.core.v3:swagger-annotations:2.2.15'
+
+    // Bean validation
+    implementation 'jakarta.validation:jakarta.validation-api'
+    implementation 'jakarta.annotation:jakarta.annotation-api'
+
+    // HTTP client dependencies for generated code
+    implementation 'org.apache.httpcomponents:httpclient:4.5.14'
+    implementation 'org.apache.httpcomponents:httpmime:4.5.14'
+    implementation 'org.apache.httpcomponents:httpcore:4.4.16'
+
+    // HTTP client
+    implementation 'org.springframework:spring-web'
+    implementation 'org.springframework:spring-webmvc'
+
+    // Lombok for generated code
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // Testing
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
+
+// Suppress javadoc warnings for generated code
+javadoc {
+    options.addStringOption('Xdoclint:none', '-quiet')
+    if (JavaVersion.current().isJava9Compatible()) {
+        options.addBooleanOption('html5', true)
+    }
+}
+
+// Ensure we don't create a bootable JAR
+jar {
+    enabled = true
+    archiveClassifier = ''
+}
+
+// Configure publishing
+publishing {
+    publications {
+        maven(MavenPublication) {
+            from components.java
+        }
+    }
+}
